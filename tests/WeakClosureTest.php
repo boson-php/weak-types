@@ -7,11 +7,12 @@ namespace Boson\Component\WeakType\Tests;
 use Boson\Component\WeakType\Tests\WeakClosureTest\ParentStub;
 use Boson\Component\WeakType\Tests\WeakClosureTest\StaticStub;
 use Boson\Component\WeakType\WeakClosure;
-use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\TestCase;
+use Testo\Assert;
+use Testo\Expect;
+use Testo\Test;
 
-#[Group('boson-php/weak-types')]
-final class WeakClosureTest extends TestCase
+#[Test]
+final class WeakClosureTest
 {
     public function testCreateReturnsSameInstance(): void
     {
@@ -19,7 +20,7 @@ final class WeakClosureTest extends TestCase
             return 123;
         });
 
-        self::assertSame($closure, WeakClosure::create($closure));
+        Assert::same(WeakClosure::create($closure), $closure);
     }
 
     public function testInstanceMethodWhileObjectAlive(): void
@@ -33,7 +34,7 @@ final class WeakClosureTest extends TestCase
 
         $closure = WeakClosure::create($object->foo(...));
 
-        self::assertSame(42, $closure());
+        Assert::same($closure(), 42);
     }
 
     public function testInstanceMethodAfterGarbageCollectionThrows(): void
@@ -51,7 +52,7 @@ final class WeakClosureTest extends TestCase
 
         gc_collect_cycles();
 
-        $this->expectException(\RuntimeException::class);
+        Expect::exception(\RuntimeException::class);
         $closure();
     }
 
@@ -71,7 +72,7 @@ final class WeakClosureTest extends TestCase
 
         $closure = WeakClosure::create($object->get());
 
-        self::assertSame(123, $closure());
+        Assert::same($closure(), 123);
     }
 
     public function testInheritedMethodAfterGarbageCollection(): void
@@ -89,7 +90,7 @@ final class WeakClosureTest extends TestCase
 
         gc_collect_cycles();
 
-        $this->expectException(\RuntimeException::class);
+        Expect::exception(\RuntimeException::class);
         $closure();
     }
 
@@ -99,7 +100,7 @@ final class WeakClosureTest extends TestCase
 
         gc_collect_cycles();
 
-        self::assertSame(10, $closure());
+        Assert::same($closure(), 10);
     }
 
     public function testPureClosureIsNotWeakReferenced(): void
@@ -108,7 +109,7 @@ final class WeakClosureTest extends TestCase
 
         gc_collect_cycles();
 
-        self::assertSame(123, $closure());
+        Assert::same($closure(), 123);
     }
 
     public function testRepeatedInvocationAfterGcAlwaysFails(): void
@@ -126,7 +127,7 @@ final class WeakClosureTest extends TestCase
             $closure();
         } catch (\RuntimeException) {}
 
-        $this->expectException(\RuntimeException::class);
+        Expect::exception(\RuntimeException::class);
         $closure();
     }
 
@@ -141,6 +142,6 @@ final class WeakClosureTest extends TestCase
 
         $closure = WeakClosure::create($object(...));
 
-        self::assertSame(7, $closure());
+        Assert::same($closure(), 7);
     }
 }

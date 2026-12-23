@@ -5,16 +5,17 @@ declare(strict_types=1);
 namespace Boson\Component\WeakType\Tests;
 
 use Boson\Component\WeakType\ObservableSet;
-use PHPUnit\Framework\Attributes\Group;
+use Testo\Assert;
+use Testo\Test;
 
-#[Group('boson-php/weak-types')]
-final class ObservableSetTest extends TestCase
+#[Test]
+final class ObservableSetTest
 {
     public function testCreateEmpty(): void
     {
         $set = new ObservableSet();
 
-        self::assertCount(0, $set);
+        Assert::count($set, 0);
     }
 
     public function testWatch(): void
@@ -24,7 +25,7 @@ final class ObservableSetTest extends TestCase
 
         $set->watch($object, function () {});
 
-        self::assertCount(1, $set);
+        Assert::count($set, 1);
     }
 
     public function testWatchWithCallback(): void
@@ -34,14 +35,14 @@ final class ObservableSetTest extends TestCase
         $callbackCalled = false;
 
         $set->watch($object, function ($ref) use (&$callbackCalled, $object) {
-            self::assertSame($object, $ref);
+            Assert::same($ref, $object);
             $callbackCalled = true;
         });
 
         unset($object);
         \gc_collect_cycles();
 
-        self::assertFalse($callbackCalled);
+        Assert::false($callbackCalled);
     }
 
     public function testDetachableWithCallback(): void
@@ -51,13 +52,13 @@ final class ObservableSetTest extends TestCase
         $callbackCalled = false;
 
         $set->watch($object, function ($ref) use (&$callbackCalled, $object) {
-            self::assertSame($object, $ref);
+            Assert::same($ref, $object);
             $callbackCalled = true;
         });
 
         $set->detach($object);
 
-        self::assertTrue($callbackCalled);
+        Assert::true($callbackCalled);
     }
 
     public function testIterator(): void
@@ -71,9 +72,9 @@ final class ObservableSetTest extends TestCase
 
         $items = \iterator_to_array($set, false);
 
-        self::assertCount(2, $items);
-        self::assertSame($object1, $items[0]);
-        self::assertSame($object2, $items[1]);
+        Assert::count($items, 2);
+        Assert::same($items[0], $object1);
+        Assert::same($items[1], $object2);
     }
 
     public function testIteratorAfterObjectRemoval(): void
@@ -91,16 +92,15 @@ final class ObservableSetTest extends TestCase
 
         $items = \iterator_to_array($set, false);
 
-        self::assertCount(2, $items);
-        self::assertNotNull($items[0]);
-        self::assertNotNull($items[1]);
-
+        Assert::count($items, 2);
+        Assert::notNull($items[0]);
+        Assert::notNull($items[1]);
 
         $set->detach($items[0]);
         $items = \iterator_to_array($set, false);
 
-        self::assertCount(1, $items);
-        self::assertNotNull($items[0]);
+        Assert::count($items, 1);
+        Assert::notNull($items[0]);
     }
 
     public function testWatchReturnsObject(): void
@@ -110,7 +110,7 @@ final class ObservableSetTest extends TestCase
 
         $returnedObject = $set->watch($object, function () {});
 
-        self::assertSame($object, $returnedObject);
+        Assert::same($returnedObject, $object);
     }
 
     public function testMultipleWatchSameObject(): void
@@ -130,7 +130,7 @@ final class ObservableSetTest extends TestCase
 
         $set->detach($object);
 
-        self::assertTrue($callback1Called);
-        self::assertTrue($callback2Called);
+        Assert::true($callback1Called);
+        Assert::true($callback2Called);
     }
 }
