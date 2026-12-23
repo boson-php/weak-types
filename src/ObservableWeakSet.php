@@ -7,18 +7,25 @@ namespace Boson\Component\WeakType;
 use Boson\Component\WeakType\Internal\ReferenceReleaseCallback;
 
 /**
- * When adding an object using {@see ObservableWeakSet::watch()} method,
- * this implementation does not increase its refcount.
+ * Allows to store a set of objects and track their
+ * destruction (react to GC cleanup).
  *
- * The implementation calls the {@see ObservableWeakSet::watch()} `$onRelease`
- * callback only if there are no references left to the object.
+ * ```
+ * // ObservableWeakSet<ExampleObject>
+ * $set = new ObservableWeakSet();
+ *
+ * $set->watch($object, function (ExampleObject $ref) {
+ *      echo vsprintf('ExampleObject(%d) has been destroyed', [
+ *          get_object_id($ref),
+ *      ]);
+ * ));
+ * ```
  *
  * @template TEntry of object = object
  *
  * @template-implements \IteratorAggregate<array-key, TEntry>
- * @template-implements ObservableSetInterface<TEntry>
  */
-final readonly class ObservableWeakSet implements ObservableSetInterface, \IteratorAggregate
+final readonly class ObservableWeakSet implements \IteratorAggregate, \Countable
 {
     /**
      * @var \WeakMap<TEntry, ReferenceReleaseCallback<TEntry>>
@@ -41,11 +48,6 @@ final readonly class ObservableWeakSet implements ObservableSetInterface, \Itera
         $this->memory[$entry] = new ReferenceReleaseCallback($entry, $onRelease);
 
         return $entry;
-    }
-
-    public function detach(object $entry): void
-    {
-        unset($this->memory[$entry]);
     }
 
     public function getIterator(): \Traversable
